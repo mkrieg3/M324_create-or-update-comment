@@ -1,0 +1,40 @@
+name: Random Dev Quote on PR
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  comment-random-quote:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select random quote
+        id: quote
+        run: |
+          quotes=(
+            "Talk is cheap. Show me the code. – Linus Torvalds"
+            "Programs must be written for people to read, and only incidentally for machines to execute. – Harold Abelson"
+            "Any fool can write code that a computer can understand. Good programmers write code that humans can understand. – Martin Fowler"
+            "First, solve the problem. Then, write the code. – John Johnson"
+            "Premature optimization is the root of all evil. – Donald Knuth"
+          )
+          random_index=$((RANDOM % ${#quotes[@]}))
+          echo "quote=${quotes[$random_index]}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update PR comment
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            💬 Random Dev Quote of the Day:
+
+            > ${{ steps.quote.outputs.quote }}
